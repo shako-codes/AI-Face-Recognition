@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Personal face data
+data/known_faces/*
+!data/known_faces/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
