@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A presentation of the AI Face Recognition System project and how it works."
+    />
+    <title>AI Face Recognition System</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090e17;
+        --panel: #121c2b;
+        --line: #29384d;
+        --text: #f4f7fb;
+        --muted: #a0aec0;
+        --green: #00dfa0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 100%;
+        min-width: 320px;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .deck {
+        position: relative;
+        height: 100%;
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow-y: auto;
+        padding: 6vh 9vw 92px;
+        background:
+          radial-gradient(
+            ellipse at 85% 12%,
+            rgba(0, 223, 160, 0.1),
+            transparent 34%
+          ),
+          radial-gradient(
+            ellipse at 10% 90%,
+            rgba(128, 170, 255, 0.08),
+            transparent 34%
+          ),
+          var(--bg);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(14px);
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease,
+          visibility 0.25s;
+      }
+
+      .slide.active {
+        z-index: 1;
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .kicker {
+        margin: 0 0 18px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 950px;
+        margin-bottom: 0;
+        font-size: clamp(48px, 8vw, 100px);
+        line-height: 0.98;
+        letter-spacing: -0.06em;
+      }
+
+      h2 {
+        margin-bottom: 24px;
+        font-size: clamp(34px, 5vw, 62px);
+        line-height: 1.04;
+        letter-spacing: -0.05em;
+      }
+
+      h3 {
+        margin-bottom: 16px;
+        font-size: 19px;
+      }
+
+      .accent {
+        color: var(--green);
+      }
+
+      .lead {
+        max-width: 740px;
+        margin: 22px 0 0;
+        color: var(--muted);
+        font-size: clamp(17px, 2vw, 22px);
+        line-height: 1.55;
+      }
+
+      .team {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 34px;
+      }
+
+      .team span,
+      .tech span {
+        border: 1px solid var(--line);
+        background: rgba(18, 28, 43, 0.85);
+        color: #dce5f2;
+      }
+
+      .team span {
+        padding: 10px 15px;
+        border-radius: 999px;
+        font-size: 14px;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        width: 100%;
+        max-width: 1120px;
+      }
+
+      .card {
+        min-width: 0;
+        padding: 23px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(
+          145deg,
+          rgba(20, 32, 49, 0.96),
+          rgba(14, 22, 35, 0.96)
+        );
+      }
+
+      .stack {
+        display: grid;
+        gap: 11px;
+      }
+
+      .step {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(20, 32, 49, 0.8);
+      }
+
+      .number {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        place-items: center;
+        border-radius: 9px;
+        background: rgba(0, 223, 160, 0.12);
+        color: var(--green);
+        font-weight: 800;
+      }
+
+      .step strong {
+        display: block;
+        margin: 1px 0 4px;
+        font-size: 15px;
+      }
+
+      .step p,
+      .card > p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .tech {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .tech span {
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+
+      .file-list {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .file-list li {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .file-list code {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--green);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+      }
+
+      .note {
+        margin-top: 18px;
+        padding: 13px 15px;
+        border-left: 3px solid var(--green);
+        border-radius: 0 9px 9px 0;
+        background: rgba(0, 223, 160, 0.06);
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .footer {
+        position: absolute;
+        right: 9vw;
+        bottom: 25px;
+        left: 9vw;
+        color: #718198;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .progress {
+        position: fixed;
+        z-index: 5;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: var(--green);
+        transition: width 0.25s ease;
+      }
+
+      .counter {
+        position: fixed;
+        z-index: 10;
+        bottom: 20px;
+        left: 28px;
+        color: #a0aec0;
+        font-size: 12px;
+      }
+
+      .controls {
+        position: fixed;
+        z-index: 10;
+        right: 24px;
+        bottom: 12px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .controls button {
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #19273a;
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+      }
+
+      .controls button:hover:not(:disabled),
+      .controls button:focus-visible {
+        border-color: var(--green);
+        color: var(--green);
+      }
+
+      .controls button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+
+      @media (max-width: 760px) {
+        .slide {
+          justify-content: flex-start;
+          padding: 42px 24px 82px;
+        }
+
+        .slide:first-child {
+          justify-content: center;
+        }
+
+        .content {
+          grid-template-columns: 1fr;
+          gap: 13px;
+        }
+
+        .card {
+          padding: 18px;
+        }
+
+        .footer {
+          right: 24px;
+          bottom: 18px;
+          left: 24px;
+        }
+
+        .counter {
+          display: none;
+        }
+
+        .controls {
+          right: 12px;
+          bottom: 9px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <main class="deck" aria-label="AI Face Recognition System presentation">
+      <section class="slide active" aria-labelledby="title">
+        <p class="kicker">Caucasus University · Group Project</p>
+        <h1 id="title">
+          AI Face<br /><span class="accent">Recognition</span><br />System
+        </h1>
+        <p class="lead">
+          A Python application that detects faces and recognizes registered
+          people from a live webcam feed.
+        </p>
+        <div class="team" aria-label="Project team">
+          <span>Shalva Khukhashvili</span>
+          <span>Nini Jachvadze</span>
+          <span>Michelle Elishakov</span>
+        </div>
+        <div class="footer">Project team</div>
+      </section>
+
+      <section class="slide" aria-labelledby="workflow-title" aria-hidden="true">
+        <p class="kicker">How it works</p>
+        <h2 id="workflow-title">
+          From training images<br />to a <span class="accent">live result.</span>
+        </h2>
+        <div class="content">
+          <article class="card">
+            <h3>1. Prepare the recognizer</h3>
+            <div class="stack">
+              <div class="step">
+                <span class="number">1</span>
+                <div>
+                  <strong>Load the image dataset</strong>
+                  <p>Each person's images are stored in a named folder.</p>
+                </div>
+              </div>
+              <div class="step">
+                <span class="number">2</span>
+                <div>
+                  <strong>Find and prepare faces</strong>
+                  <p>
+                    Haar Cascade locates a face; the largest face is cropped,
+                    converted to grayscale, and resized to 200 × 200 pixels.
+                  </p>
+                </div>
+              </div>
+              <div class="step">
+                <span class="number">3</span>
+                <div>
+                  <strong>Train LBPH</strong>
+                  <p>
+                    The recognizer learns a numeric label for each person's
+                    prepared face images.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <h3>2. Recognize from the webcam</h3>
+            <div class="stack">
+              <div class="step">
+                <span class="number">1</span>
+                <div>
+                  <strong>Capture a frame</strong>
+                  <p>The webcam supplies video frames to the application.</p>
+                </div>
+              </div>
+              <div class="step">
+                <span class="number">2</span>
+                <div>
+                  <strong>Detect and compare</strong>
+                  <p>
+                    Haar Cascade locates faces. LBPH compares each prepared
+                    face with its trained labels.
+                  </p>
+                </div>
+              </div>
+              <div class="step">
+                <span class="number">3</span>
+                <div>
+                  <strong>Show the result</strong>
+                  <p>
+                    A match below the confidence threshold (70) shows the
+                    person's name; otherwise, the label is Unknown.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="footer">Training and live recognition flow</div>
+      </section>
+
+      <section class="slide" aria-labelledby="implementation-title" aria-hidden="true">
+        <p class="kicker">Implementation</p>
+        <h2 id="implementation-title">
+          Built with <span class="accent">Python & OpenCV.</span>
+        </h2>
+        <div class="content">
+          <article class="card">
+            <h3>Project components</h3>
+            <ul class="file-list">
+              <li>
+                <code>src/main.py</code>
+                Starts the recognizer and webcam, then draws names and face
+                boxes on the video.
+              </li>
+              <li>
+                <code>src/detector.py</code>
+                Converts video frames to grayscale and detects faces with Haar
+                Cascade.
+              </li>
+              <li>
+                <code>src/recognizer.py</code>
+                Prepares dataset faces, trains LBPH, and classifies detected
+                faces.
+              </li>
+            </ul>
+            <div class="tech" aria-label="Technologies">
+              <span>Python</span>
+              <span>OpenCV</span>
+              <span>Haar Cascade</span>
+              <span>LBPH</span>
+              <span>NumPy</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3>On-screen feedback</h3>
+            <div class="stack">
+              <div class="step">
+                <span class="number" aria-hidden="true">✓</span>
+                <div>
+                  <strong>Recognized person</strong>
+                  <p>A green box displays the matched person's name.</p>
+                </div>
+              </div>
+              <div class="step">
+                <span class="number" aria-hidden="true">?</span>
+                <div>
+                  <strong>Unknown face</strong>
+                  <p>A red box displays “Unknown”.</p>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              Face detection finds a face's location. Face recognition compares
+              that face with the trained dataset.
+            </div>
+          </article>
+        </div>
+        <div class="footer">
+          Shalva Khukhashvili · Nini Jachvadze · Michelle Elishakov
+        </div>
+      </section>
+    </main>
+
+    <div class="counter" id="counter" aria-live="polite"></div>
+    <nav class="controls" aria-label="Presentation controls">
+      <button id="prev" type="button" aria-label="Previous slide">
+        ← Back
+      </button>
+      <button id="next" type="button" aria-label="Next slide">
+        Next →
+      </button>
+      <button id="full" type="button" aria-label="Toggle full screen">
+        Full screen
+      </button>
+    </nav>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const progress = document.getElementById("progress");
+      const previousButton = document.getElementById("prev");
+      const nextButton = document.getElementById("next");
+      const fullscreenButton = document.getElementById("full");
+      let current = 0;
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(index, slides.length - 1));
+
+        slides.forEach((slide, slideIndex) => {
+          const isActive = slideIndex === current;
+          slide.classList.toggle("active", isActive);
+          slide.setAttribute("aria-hidden", String(!isActive));
+        });
+
+        counter.textContent =
+          `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        previousButton.disabled = current === 0;
+        nextButton.disabled = current === slides.length - 1;
+      }
+
+      previousButton.addEventListener("click", () => showSlide(current - 1));
+      nextButton.addEventListener("click", () => showSlide(current + 1));
+
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (error) {
+          console.error("Could not toggle fullscreen:", error);
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        const isFullscreen = Boolean(document.fullscreenElement);
+        fullscreenButton.textContent = isFullscreen
+          ? "Exit full screen"
+          : "Full screen";
+        fullscreenButton.setAttribute(
+          "aria-label",
+          isFullscreen ? "Exit full screen" : "Enter full screen",
+        );
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, input, textarea, select, [contenteditable='true']")
+        ) {
+          return;
+        }
+
+        if (["ArrowRight", " ", "PageDown"].includes(event.key)) {
+          event.preventDefault();
+          showSlide(current + 1);
+        } else if (["ArrowLeft", "PageUp"].includes(event.key)) {
+          event.preventDefault();
+          showSlide(current - 1);
+        } else if (event.key === "Home") {
+          showSlide(0);
+        } else if (event.key === "End") {
+          showSlide(slides.length - 1);
+        } else if (event.key.toLowerCase() === "f") {
+          fullscreenButton.click();
+        }
+      });
+
+      showSlide(0);
+    </script>
+  </body>
+</html>
