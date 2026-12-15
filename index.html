@@ -33,7 +33,11 @@
         background: var(--bg);
         color: var(--text);
         font-family:
-          Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
       }
 
       .deck {
@@ -377,14 +381,20 @@
           <span>Shalva Khukhashvili</span>
           <span>Nini Jachvadze</span>
           <span>Michelle Elishakov</span>
+          <span>Akaki Ezugbaia</span>
         </div>
         <div class="footer">Project team</div>
       </section>
 
-      <section class="slide" aria-labelledby="workflow-title" aria-hidden="true">
+      <section
+        class="slide"
+        aria-labelledby="workflow-title"
+        aria-hidden="true"
+      >
         <p class="kicker">How it works</p>
         <h2 id="workflow-title">
-          From training images<br />to a <span class="accent">live result.</span>
+          From training images<br />to a
+          <span class="accent">live result.</span>
         </h2>
         <div class="content">
           <article class="card">
@@ -434,8 +444,8 @@
                 <div>
                   <strong>Detect and compare</strong>
                   <p>
-                    Haar Cascade locates faces. LBPH compares each prepared
-                    face with its trained labels.
+                    Haar Cascade locates faces. LBPH compares each prepared face
+                    with its trained labels.
                   </p>
                 </div>
               </div>
@@ -455,7 +465,11 @@
         <div class="footer">Training and live recognition flow</div>
       </section>
 
-      <section class="slide" aria-labelledby="implementation-title" aria-hidden="true">
+      <section
+        class="slide"
+        aria-labelledby="implementation-title"
+        aria-hidden="true"
+      >
         <p class="kicker">Implementation</p>
         <h2 id="implementation-title">
           Built with <span class="accent">Python & OpenCV.</span>
@@ -523,9 +537,7 @@
       <button id="prev" type="button" aria-label="Previous slide">
         ← Back
       </button>
-      <button id="next" type="button" aria-label="Next slide">
-        Next →
-      </button>
+      <button id="next" type="button" aria-label="Next slide">Next →</button>
       <button id="full" type="button" aria-label="Toggle full screen">
         Full screen
       </button>
@@ -549,8 +561,7 @@
           slide.setAttribute("aria-hidden", String(!isActive));
         });
 
-        counter.textContent =
-          `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
         progress.style.width = `${((current + 1) / slides.length) * 100}%`;
         previousButton.disabled = current === 0;
         nextButton.disabled = current === slides.length - 1;
@@ -585,7 +596,9 @@
       document.addEventListener("keydown", (event) => {
         if (
           event.target instanceof Element &&
-          event.target.closest("button, input, textarea, select, [contenteditable='true']")
+          event.target.closest(
+            "button, input, textarea, select, [contenteditable='true']",
+          )
         ) {
           return;
         }
